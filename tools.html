@@ -16,7 +16,7 @@
   <meta name="twitter:title" content="Online Tools — Free Teacher Calculators | Shaul SSK">
   <meta name="twitter:description" content="ಶಿಕ್ಷಕರಿಗಾಗಿ ಉಚಿತ school calculators: Attendance%, Marks%, Grade, Average, Working Days, Age, Student Strength, 7ನೇ ವೇತನ, MDM, Income Tax, Leave — formula + example + FAQ.">
 <title>Online Tools — Free Teacher Calculators | Shaul SSK</title>
-<meta name="description" content="ಶಿಕ್ಷಕರಿಗಾಗಿ ಉಚಿತ school calculators: Attendance%, Marks%, Grade, Average, Working Days, Age, Student Strength, 7ನೇ ವೇತನ, MDM, Income Tax, Leave — formula + example + FAQ.">
+<meta name="description" content="ಶಿಕ್ಷಕರಿಗಾಗಿ ಉಚಿತ school calculators: Attendance %, Marks %, Grade, Working Days, Age, 7ನೇ ವೇತನ, MDM, Income Tax, Leave — ಸೂತ್ರ ಮತ್ತು FAQ ಸಹಿತ.">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RL7KQ1LH6D"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -220,6 +220,8 @@
     .form-group{min-width:100%;}
     header{flex-direction:column;gap:10px;text-align:center;}
   }
+
+  @media(max-width:600px){table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}th,td{padding:8px 10px;font-size:13.5px}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Online Tools - Percentage, Attendance, Age Calculators","url":"https://shaulssk.in/tools.html","inLanguage":"kn","isPartOf":{"@type":"WebSite","name":"Shaul SSK","url":"https://shaulssk.in/"}}
@@ -1036,7 +1038,7 @@ function calcPct(){
   if(!t || isNaN(o) || o < 0 || o > t){ show('p-res', '⚠️ ಸರಿಯಾದ ಅಂಕ ನಮೂದಿಸಿ | Enter valid marks'); return; }
   var p = (o / t * 100);
   var g = p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 35 ? 'D' : 'F';
-  var st = p >= 35 ? '✅ ಉತ್ತೀರ್ಣ | Pass' : '❌ ತೇರ್ಚದ | Fail';
+  var st = p >= 35 ? '✅ ಉತ್ತೀರ್ಣ | Pass' : '❌ ಅನುತ್ತೀರ್ಣ | Fail';
   show('p-res', '<b>' + p.toFixed(2) + '%</b><br>ಗ್ರೇಡ್ | Grade: ' + g + ' · ' + st);
 }
 
@@ -1107,7 +1109,7 @@ function calcGrade(){
     else if(mk >= 70){ g2='B+'; p2=8; } else if(mk >= 60){ g2='B'; p2=7; }
     else if(mk >= 50){ g2='C+'; p2=6; } else if(mk >= 40){ g2='C'; p2=5; }
     else if(mk >= 35){ g2='D'; p2=4; } else { g2='F'; p2=0; }
-    var st2 = mk >= 35 ? '✅ ಉತ್ತೀರ್ಣ | Pass' : '❌ ತೇರ್ಚದ | Fail';
+    var st2 = mk >= 35 ? '✅ ಉತ್ತೀರ್ಣ | Pass' : '❌ ಅನುತ್ತೀರ್ಣ | Fail';
     show('gp-res', 'ಅಂಕ | Marks: <b>' + mk + '</b><br>ಗ್ರೇಡ್: <b>' + g2 + '</b> · ಪಾಯಿಂಟ್ | GP: <b>' + p2 + '/10</b><br>' + st2);
   }
 }
@@ -1240,8 +1242,8 @@ function calcIt(){
   var afterRebate = Math.max(0, tax - rebate);
   var cess = Math.round(afterRebate * 0.04);
   var total = Math.round(afterRebate + cess);
-  var res = document.getElementById('it-res');
-  res.innerHTML = 'ಒಟ್ಟು ಆದಾಯ | Gross: <b>' + fmtAmount(gross) + '</b> · ಕಡಿತ (PF+NPS+PT): <b>' + fmtAmount(ded) + '</b><br>Standard deduction: <b>' + fmtAmount(std) + '</b> · ತೆರಿಗೆ ಆದಾಯ | Taxable: <b>' + fmtAmount(taxable) + '</b><br><br>ಹೊಸ ಯೋಜನೆ (2025-26) ತೆರಿಗೆ: <b>' + fmtAmount(Math.round(tax)) + '</b> · 87A ರಿಟೇಕ್ (≤₹12L): <b>-' + fmtAmount(Math.round(rebate)) + '</b><br>ಸೆಸ್ 4%: <b>' + fmtAmount(cess) + '</b><br><br>ಒಟ್ಟು ತೆರಿಗೆ | Total (ಅಂದಾಜು): <b>' + fmtAmount(total) + '</b><br><span style="font-size:12px;color:#8FAAB8;">ಅಂದಾಜು ಮಾತ್ರ — ನಿಖರ ಲೆಕ್ಕಕ್ಕೆ CBDT/e-filing (2025-26 new regime) &amp; ನಿಮ್ಮ pay slip ಪರಿಶೀಲಿಸಿ</span>';
+  var res = document.getElementById('it-res'); res.style.display = 'block';
+  res.innerHTML = 'ಒಟ್ಟು ಆದಾಯ | Gross: <b>' + fmtAmount(gross) + '</b> · ಕಡಿತ (PF+NPS+PT): <b>' + fmtAmount(ded) + '</b><br>Standard deduction: <b>' + fmtAmount(std) + '</b> · ತೆರಿಗೆ ಆದಾಯ | Taxable: <b>' + fmtAmount(taxable) + '</b><br><br>ಹೊಸ ಯೋಜನೆ (2025-26) ತೆರಿಗೆ: <b>' + fmtAmount(Math.round(tax)) + '</b> · 87A ರಿಬೇಟ್ (≤₹12L): <b>-' + fmtAmount(Math.round(rebate)) + '</b><br>ಸೆಸ್ 4%: <b>' + fmtAmount(cess) + '</b><br><br>ಒಟ್ಟು ತೆರಿಗೆ | Total (ಅಂದಾಜು): <b>' + fmtAmount(total) + '</b><br><span style="font-size:12px;color:#8FAAB8;">ಅಂದಾಜು ಮಾತ್ರ — ನಿಖರ ಲೆಕ್ಕಕ್ಕೆ CBDT/e-filing (2025-26 new regime) &amp; ನಿಮ್ಮ pay slip ಪರಿಶೀಲಿಸಿ</span>';
 }
 
 function calcEl(){

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap"></noscript>
 <title>UDISE+ HoS & Assistant HoS Mapping Guide | Shaul SSK</title>
-<meta name="description" content="UDISE+ Teacher Module ನಲ್ಲಿ Head of School (HoS) &amp; Assistant HoS mapping — login, Dashboard, Staff Summary Report, AHOS Details, Mapping button, region, staff ಆಯ್ಕೆ, Update. ಕನ್ನಡ ಮಾರ್ಗದರ್ಶಿ.">
+<meta name="description" content="UDISE+ Teacher Module ನಲ್ಲಿ Head of School (HoS) & Assistant HoS mapping — ಲಾಗಿನ್, Staff Summary Report, AHOS Details ಮತ್ತು Update ಗೈಡ್.">
 <meta property="og:title" content="UDISE+ HoS & Assistant HoS Mapping Guide | Shaul SSK">
 <meta property="og:description" content="UDISE+ Teacher Module HoS / Assistant HoS mapping — 7 ಹಂತಗಳಲ್ಲಿ: Dashboard → AHOS Details → Mapping → Update. ಕನ್ನಡ ಮಾರ್ಗದರ್ಶಿ.">
 <meta property="og:type" content="article">
@@ -56,6 +56,18 @@ footer{margin-top:38px;font-size:12.5px;color:#8A9AA3;border-top:1px solid rgba(
 a{color:#D6A23A}
 details{margin:10px 0;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px}
 summary{cursor:pointer;color:#F0D9A6;font-weight:600}
+  .box,p,li,td,th,a{overflow-wrap:anywhere}
+  img{max-width:100%;height:auto}
+  @media(max-width:600px){
+    body{padding:18px 12px}
+    .wrap{width:100%}
+    h1{font-size:22px;line-height:1.35}
+    h2{font-size:18px}
+    p,li{font-size:14.5px}
+    .box,.notice{padding:13px 12px}
+    table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+    th,td{padding:8px 10px;font-size:13.5px}
+  }
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","dateModified":"2026-09-25","name":"UDISE+ Teacher Module HoS and Assistant HoS Mapping Guide","url":"https://shaulssk.in/udise-hos-mapping-guide.html","inLanguage":"kn","author":{"@type":"Organization","name":"Shaul SSK"},"datePublished":"2026-09-25","isPartOf":{"@type":"WebSite","name":"Shaul SSK","url":"https://shaulssk.in/"}}
@@ -72,7 +84,7 @@ summary{cursor:pointer;color:#F0D9A6;font-weight:600}
 <p class="meta">UDISE+ Teacher Module · HoS / Assistant HoS · Staff Summary Report · AHOS Details · PRASHASTA ಸ್ಕ್ರೀನಿಂಗ್ ಸಂಬಂಧ</p>
 <p class="meta">ಕೊನೆಯ ನವೀಕರಣ / Last updated: 15-10-2026</p>
 <p class="meta">✅ Last verified: 25 Sep 2026 · 📌 Official Portal: <a href="https://udiseplus.gov.in" target="_blank" rel="noopener" style="color:#9FB0B8;">udiseplus.gov.in</a> (Karnataka)</p>
-<p style="margin:6px 0 14px;font-weight:700;color:#FFD9A0;">📌 UDISE+ data entry window: 30 Sep – 31 Oct 2026 — <b>15 Oct 2026 (post-deadline, window 31 Oct 2026 ವರೆಗೆ ಮುಂದುವರೆದಿದೆ)</b>. HoS/Asst. HoS mapping ಪೂರ್ಣಗೊಂಡಿರಬೇಕು; lock ಆದ ನಂತರ Request for Change BEO/MIS ಮೂಲಕ ಅನುಸರಿಸಿ.</p>
+<p style="margin:6px 0 14px;font-weight:700;color:#FFD9A0;">📌 UDISE+ 2026-27 (Archived): ಆರಂಭಿಕ data entry window (Sep–Oct 2026) ಮುಗಿದಿದೆ. HoS/Asst. HoS mapping lock ಆಗಿದ್ದರೆ ಅಥವಾ ಬಾಕಿ ಇದ್ದರೆ <a href="https://udiseplus.gov.in" target="_blank" rel="noopener">udiseplus.gov.in</a> ಮತ್ತು BEO/MIS ಮೂಲಕ Request for Change/ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ.</p>
 
 <div class="box warn">
 <p><b>⚠️ ಪ್ರಮುಖ:</b> ಈ ಪುಟ <b>ಸ್ವತಂತ್ರ ಮಾರ್ಗದರ್ಶಿ</b> — UDISE+ / NIEPA / ಸರ್ಕಾರದ ಅಧಿಕೃತ ಪುಟ ಅಲ್ಲ. UDISE+ ಇಂಟರ್ಫೇಸ್, buttons ಮತ್ತು menu ಹೆಸರುಗಳು ಬದಲಾಗಬಹುದು — <b>ಅಧಿಕೃತ udiseplus.gov.in Portal ಪರಿಶೀಲಿಸಿ.</b></p>
@@ -119,7 +131,15 @@ summary{cursor:pointer;color:#F0D9A6;font-weight:600}
 <tr><td>🔴 Save ಆಗಿದೆಯೇ</td><td>ಪುಟ refresh ಮಾಡಿ ಹೆಸರು ದಾಖಲಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.</td></tr>
 </table>
 
-<h2>5. FAQ</h2>
+<h2>5. ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಗಳು (Troubleshooting)</h2>
+<table>
+<tr><th>ಸಮಸ್ಯೆ</th><th>ಕಾರಣ</th><th>ಪರಿಹಾರ</th></tr>
+<tr><td>ಶಿಕ್ಷಕರ ಹೆಸರು Dropdown ನಲ್ಲಿ ಕಾಣಿಸುತ್ತಿಲ್ಲ</td><td>Teacher Module ನಲ್ಲಿ ಶಿಕ್ಷಕರ ಪ್ರೊಫೈಲ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ ಅಥವಾ ವರ್ಗಾವಣೆ ಬಾಕಿ ಇದೆ</td><td>ಮೊದಲು Teacher Profile ಪಟ್ಟಿಯಲ್ಲಿ ಆ ಶಿಕ್ಷಕರು Active/Working ಆಗಿದ್ದಾರೆಯೇ ಪರಿಶೀಲಿಸಿ; ಬೇಕಾದರೆ BEO/MIS ಸಹಾಯ ಪಡೆಯಿರಿ</td></tr>
+<tr><td>Mapping ಬಟನ್ disable / ಲಾಕ್ ಆಗಿದೆ</td><td>ಶಾಲಾ ಡೇಟಾ Final Freeze ಆಗಿದೆ ಅಥವಾ data entry ಅವಧಿ ಮುಗಿದಿದೆ</td><td>Staff Summary Report ಸ್ಥಿತಿ ನೋಡಿ; ಅಗತ್ಯವಿದ್ದರೆ BEO/District MIS ಮೂಲಕ unlock/Request for Change ಸಲ್ಲಿಸಿ</td></tr>
+<tr><td>ತಪ್ಪು ವ್ಯಕ್ತಿ HoS ಆಗಿ ಆಯ್ಕೆಯಾಗಿದ್ದಾರೆ</td><td>Select Staff ನಲ್ಲಿ ತಪ್ಪು ಹೆಸರು Save ಆಗಿದೆ</td><td>ಪುನಃ Mapping ಪುಟಕ್ಕೆ ಹೋಗಿ ಸರಿಯಾದ HoS/Asst. HoS ಆಯ್ಕೆ ಮಾಡಿ Update ಒತ್ತಿ ಮತ್ತು Refresh ಮಾಡಿ ಖಚಿತಪಡಿಸಿ</td></tr>
+</table>
+
+<h2>6. FAQ</h2>
 <details><summary>HoS full form ಏನು?</summary><p>HoS = Head of School — ಶಾಲೆಯ ಮುಖ್ಯೋಪಾಧ್ಯಾಯ/ಮುಖ್ಯಸ್ಥ.</p></details>
 <details><summary>Asst. HoS ಎಂದರೆ?</summary><p>Assistant Head of School — ಉಪ ಮುಖ್ಯೋಪಾಧ್ಯಾಯ/ಸಹಾಯಕ ಮುಖ್ಯಸ್ಥ.</p></details>
 <details><summary>Mapping button ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ?</summary><p>Staff Summary Report ಪುಟದ <b>ಬಲ ಕೆಳಗಡೆ</b> — <b>AHOS Details</b> ವಿಭಾಗದ ಕೆಳಗೆ <b>ನೀಲಿ Mapping button</b>.</p></details>
