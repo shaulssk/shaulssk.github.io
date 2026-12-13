@@ -1034,13 +1034,16 @@ function calcPct(){
   if(frm){
     var expr = frm.startsWith('=') ? frm.slice(1) : frm;
     if(/^[0-9+\-*/%().\s]+$/.test(expr)){
-      try { var val = Function('"use strict"; return (' + expr + ')')(); show('p-res', frm + ' = <b>' + val.toFixed(4) + '</b>'); return; }
-      catch(e){ show('p-res', '⚠️ Invalid formula | ಸರಿಯಾದ ಸೂತ್ರ ಹಾಕಿ'); return; }
+      try {
+        var val = Function('"use strict"; return (' + expr + ')')();
+        if(!Number.isFinite(val)){ show('p-res', '⚠️ ಫಲಿತಾಂಶ ಸೀಮಿತ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು | Formula result must be finite'); return; }
+        show('p-res', frm + ' = <b>' + val.toFixed(4) + '</b>'); return;
+      } catch(e){ show('p-res', '⚠️ Invalid formula | ಸರಿಯಾದ ಸೂತ್ರ ಹಾಕಿ'); return; }
     } else { show('p-res', '⚠️ Invalid formula | ಸರಿಯಾದ ಸೂತ್ರ ಹಾಕಿ'); return; }
   }
   var o = parseFloat(document.getElementById('p-obt').value);
   var t = parseFloat(document.getElementById('p-tot').value);
-  if(!t || isNaN(o) || o < 0 || o > t){ show('p-res', '⚠️ ಸರಿಯಾದ ಅಂಕ ನಮೂದಿಸಿ | Enter valid marks'); return; }
+  if(!isFinite(t) || t <= 0 || !isFinite(o) || o < 0 || o > t){ show('p-res', '⚠️ ಸರಿಯಾದ ಅಂಕ ನಮೂದಿಸಿ | Enter valid marks'); return; }
   var p = (o / t * 100);
   var g = p >= 90 ? 'A+' : p >= 80 ? 'A' : p >= 60 ? 'B' : p >= 50 ? 'C' : p >= 35 ? 'D' : 'F';
   var st = p >= 35 ? '✅ ಉತ್ತೀರ್ಣ | Pass' : '❌ ಅನುತ್ತೀರ್ಣ | Fail';
@@ -1125,8 +1128,8 @@ function calcGrade(){
 function calcAvg(){
   var raw = document.getElementById('av-list').value.trim();
   if(!raw){ show('av-res', '⚠️ ಶೇಕಡಾಂಶ ನಮೂದಿಸಿ | Enter percentages'); return; }
-  var arr = raw.split(/[,\s]+/).map(Number).filter(function(x){ return !isNaN(x); });
-  if(arr.length === 0 || arr.some(function(x){ return x < 0 || x > 100; })){ show('av-res', '⚠️ 0–100 ಶೇಕಡಾಂಶ ಮಾತ್ರ | Enter % 0–100'); return; }
+  var arr = raw.split(/[,\s]+/).map(Number);
+  if(!arr.length || arr.some(function(x){ return !isFinite(x) || x < 0 || x > 100; })){ show('av-res', '⚠️ ಪ್ರತಿಯೊಂದು ಶೇಕಡವೂ 0–100 ನಡುವೆ ಇರಬೇಕು | Check every percentage'); return; }
   var avg = arr.reduce(function(a,b){ return a+b; }, 0) / arr.length;
   var g = avg >= 90 ? 'A+' : avg >= 80 ? 'A' : avg >= 60 ? 'B' : avg >= 35 ? 'C' : 'F';
   show('av-res', 'ವಿಷಯಗಳು | Subjects: <b>' + arr.length + '</b><br>ಒಟ್ಟು ಸರಾಸರಿ | Average: <b>' + avg.toFixed(2) + '%</b><br>ಗ್ರೇಡ್: <b>' + g + '</b>');
@@ -1157,16 +1160,18 @@ function calcStrength(){
   var total = b + g;
   if(total === 0){ show('s-res', '⚠️ ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿ 0 ಆಗಬಾರದು | Enter valid counts'); return; }
   var bp = b / total * 100, gp = g / total * 100;
-  var sec = parseFloat(document.getElementById('s-sec').value);
+  var secRaw = document.getElementById('s-sec').value.trim();
+  var sec = secRaw === '' ? NaN : Number(secRaw);
+  if(secRaw !== '' && (!Number.isInteger(sec) || sec <= 0)){ show('s-res', '⚠️ ವಿಭಾಗಗಳ ಸಂಖ್ಯೆ ಧನಾತ್ಮಕ ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿರಲಿ | Enter a whole-number section count'); return; }
   var html = 'ಒಟ್ಟು | Total Strength: <b>' + total + '</b><br>ಬಾಲಕರು | Boys: <b>' + b + '</b> (' + bp.toFixed(1) + '%)<br>ಬಾಲಕಿಯರು | Girls: <b>' + g + '</b> (' + gp.toFixed(1) + '%)';
-  if(!isNaN(sec) && sec > 0){ html += '<br>ಸರಾಸರಿ per-section: <b>' + (total / sec).toFixed(1) + '</b>'; }
+  if(!isNaN(sec)){ html += '<br>ಸರಾಸರಿ per-section: <b>' + (total / sec).toFixed(1) + '</b>'; }
   show('s-res', html);
 }
 
 function calcPass(){
   var app = parseFloat(document.getElementById('pp-app').value);
   var pass = parseFloat(document.getElementById('pp-pass').value);
-  if(isNaN(app) || isNaN(pass) || app <= 0 || pass < 0){ show('pp-res', '⚠️ ಸರಿಯಾದ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ | Enter valid numbers'); return; }
+  if(!Number.isInteger(app) || !Number.isInteger(pass) || app <= 0 || pass < 0){ show('pp-res', '⚠️ ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಖ್ಯೆ ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿರಲಿ | Enter whole-number counts'); return; }
   if(pass > app){ show('pp-res', '⚠️ ಉತ್ತೀರ್ಣರು ಹಾಜರಾದವರಿಗಿಂತ ಹೆಚ್ಚು ಆಗಬಾರದು | Passed ≤ Appeared'); return; }
   var pct = pass / app * 100;
   show('pp-res', 'ಹಾಜರಾದವರು | Appeared: <b>' + app + '</b> · ಉತ್ತೀರ್ಣರು | Passed: <b>' + pass + '</b><br>ಉತ್ತೀರ್ಣ ಶೇಕಡ | Pass %: <b>' + pct.toFixed(2) + '%</b><br>ಅನುತ್ತೀರ್ಣ | Failed: <b>' + (app - pass) + '</b>');
@@ -1184,9 +1189,10 @@ function calcChange(){
 function calcTarget(){
   var t = parseFloat(document.getElementById('tm-tgt').value);
   var tot = parseFloat(document.getElementById('tm-tot').value);
-  if(isNaN(t) || isNaN(tot) || t < 0 || t > 100 || tot <= 0){ show('tm-res', '⚠️ ಸರಿಯಾದ ಗುರಿ % (0–100) ಮತ್ತು ಒಟ್ಟು ಅಂಕ ನಮೂದಿಸಿ | Enter valid values'); return; }
+  if(!isFinite(t) || !isFinite(tot) || t < 0 || t > 100 || tot <= 0){ show('tm-res', '⚠️ ಸರಿಯಾದ ಗುರಿ % (0–100) ಮತ್ತು ಒಟ್ಟು ಅಂಕ ನಮೂದಿಸಿ | Enter valid values'); return; }
   var need = (t / 100) * tot;
-  show('tm-res', 'ಗುರಿ | Target: <b>' + t + '%</b> · ಒಟ್ಟು | Total: <b>' + tot + '</b><br>ಬೇಕಾದ ಅಂಕ | Marks Needed: <b>' + (need % 1 === 0 ? need : need.toFixed(2)) + '</b>');
+  var wholeMarks = Math.ceil(need);
+  show('tm-res', 'ಗುರಿ | Target: <b>' + t + '%</b> · ಒಟ್ಟು | Total: <b>' + tot + '</b><br>ಬೇಕಾದ ಕನಿಷ್ಠ ಪೂರ್ಣ ಅಂಕ | Minimum whole marks needed: <b>' + wholeMarks + '</b> (' + need.toFixed(2) + ' ನಿಖರ ಮೌಲ್ಯ)');
 }
 
 function calcRev(){
@@ -1206,8 +1212,8 @@ function calcSal(){
   var kgid = parseFloat(document.getElementById('sal-kgid').value) || 0;
   var oth = parseFloat(document.getElementById('sal-oth').value) || 0;
   var pt = parseFloat(document.getElementById('sal-pt').value);
-  if(!isFinite(basic) || basic <= 0 || !isFinite(daP) || daP < 0 || !isFinite(hraP) || hraP < 0 || !isFinite(kgid) || kgid < 0 || !isFinite(oth) || oth < 0 || !isFinite(pt) || pt < 0){
-    show('sal-res', '⚠️ ವೇತನ, DA/HRA ಶೇಕಡಾ ಮತ್ತು ಕಡಿತಗಳ ಮೌಲ್ಯ ಪರಿಶೀಲಿಸಿ | Check pay and deductions'); return;
+  if(!isFinite(basic) || basic <= 0 || !isFinite(daP) || daP < 0 || daP > 100 || !isFinite(hraP) || hraP < 0 || hraP > 100 || !isFinite(kgid) || kgid < 0 || !isFinite(oth) || oth < 0 || !isFinite(pt) || pt < 0){
+    show('sal-res', '⚠️ ವೇತನ, DA/HRA (0–100%) ಮತ್ತು ಕಡಿತಗಳ ಮೌಲ್ಯ ಪರಿಶೀಲಿಸಿ | Check pay and deductions'); return;
   }
   var da = Math.round(basic * daP / 100);
   var hra = Math.round(basic * hraP / 100);
