@@ -34,6 +34,24 @@ th { background: #2c2c2c; color: var(--acc); }
 .history-card { background: #252525; padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid var(--acc); font-size: 0.85rem; }
 .split-box { background: #1b2e25; border: 1px solid var(--acc); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
 .summary-banner { background: #1a2a22; border: 1px dashed var(--acc); padding: 10px; border-radius: 6px; text-align: center; color: #a5d6a7; font-size: 0.9rem; margin-bottom: 15px; line-height: 1.5; }
+@keyframes blinkAnim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.99); }
+}
+.live-alert-banner {
+  background: #b71c1c;
+  color: #ffffff;
+  border: 2px solid #ffb74d;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  animation: blinkAnim 1s infinite;
+  box-shadow: 0 0 15px rgba(255, 82, 82, 0.7);
+}
 </style>
 </head>
 <body>
@@ -74,6 +92,10 @@ th { background: #2c2c2c; color: var(--acc); }
     </div>
 
     <div id="gameSection" class="hidden">
+            <div id="liveAlertBox" class="live-alert-banner hidden">
+      <div id="liveAlertText" style="white-space: pre-line; margin-bottom: 8px;"></div>
+      <button type="button" class="btn-warning btn-small" onclick="clearLiveAlert()">ಸರಿ / ಮುಚ್ಚಿ (OK)</button>
+    </div>
         <div class="stats-bar">
             <div><span>ಗುರಿ (Max)</span><strong id="dispMax">300</strong></div>
             <div><span>1 Pt ಬೆಲೆ</span><strong id="dispPtRate">₹3.33</strong></div>
@@ -248,6 +270,13 @@ let rem = (window.gameState.maxPoints - 1) - score;
 return rem < 0 ? 0 : Math.floor(rem / window.gameState.dropPoints) + 1;
 }
 function updateUI() {
+      const alertBox = document.getElementById('liveAlertBox');
+  if (window.gameState.liveAlert) {
+    document.getElementById('liveAlertText').textContent = window.gameState.liveAlert;
+    alertBox.classList.remove('hidden');
+  } else {
+    alertBox.classList.add('hidden');
+  }
 const perPt = window.gameState.fixedAmount / window.gameState.maxPoints;
 document.getElementById('dispMax').textContent = window.gameState.maxPoints;
 document.getElementById('dispPtRate').textContent = '₹' + perPt.toFixed(2);
@@ -313,12 +342,23 @@ updateUI();
 if (newlyOut.length > 0) alert(newlyOut.join(', ') + ' ಅವರು ' + window.gameState.maxPoints + ' ಪಾಯಿಂಟ್ ತಲುಪಿ OUT ಆಗಿದ್ದಾರೆ!');
 if (window.gameState.players.filter(function(p) { return !p.isOut; }).length === 1) calculateSettlement();
 }
+function triggerLiveAlert(msg) {
+  window.gameState.liveAlert = msg;
+  autoSaveCurrent();
+  updateUI();
+}
+
+function clearLiveAlert() {
+  window.gameState.liveAlert = null;
+  autoSaveCurrent();
+  updateUI();
+}
 function reenterPlayer(index) {
 let limit = window.gameState.maxPoints - 50;
 let aboveLimit = window.gameState.players.filter(function(p, idx) { return !p.isOut && idx !== index && p.score >= limit; });
 if (aboveLimit.length > 0) {
 let names = aboveLimit.map(function(p) { return p.name + ' (' + p.score + ' pts)'; }).join(', ');
-alert('⚠️ ' + names + ' ಅವರು ' + limit + '+ ಪಾಯಿಂಟ್ಸ್ ಹೊಂದಿದ್ದಾರೆ!\n\nಮೊದಲು ಅವರನ್ನು ಆಟದಿಂದ ಹೊರಹಾಕಿ (OUT / Dropout ಮಾಡಿ) ಅಥವಾ ಅವರಿಗೂ Re-entry ನೀಡಿ, ನಂತರವೇ Re-entry ಸಾಧ್ಯ!');
+    triggerLiveAlert('⚠️ ' + names + ' ಅವರು ' + limit + '+ ಪಾಯಿಂಟ್ಸ್ ಹೊಂದಿದ್ದಾರೆ!\nಮೊದಲು ಅವರನ್ನು ಆಟದಿಂದ ಹೊರಹಾಕಿ (OUT / Dropout ಮಾಡಿ) ಅಥವಾ ಅವರಿಗೂ Re-entry ನೀಡಿ, ನಂತರವೇ Re-entry ಸಾಧ್ಯ!');
 return;
 }
 let otherScores = window.gameState.players.filter(function(p, idx) { return !p.isOut && idx !== index; }).map(function(p) { return p.score; });
@@ -550,7 +590,6 @@ function deleteSavedGame(index) {
   window.cloudHistoryList = history;
   window.renderSavedHistory();
 }
-
 function resetToSetup() {
 if (confirm('ಮುಖ್ಯ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಬೇಕೇ?')) {
 window.manualSetupMode = true;
