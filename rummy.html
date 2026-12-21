@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Namma Rummy - Live Scoreboard</title>
+<style>
+:root { --bg: #121212; --card: #1e1e1e; --txt: #ffffff; --acc: #00e676; --dng: #ff5252; --wrn: #ffb74d; --inf: #29b6f6; --brd: #333333; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--txt); margin: 0; padding: 15px; display: flex; justify-content: center; }
+.container { width: 100%; max-width: 650px; background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+h2, h3 { text-align: center; color: var(--acc); margin-top: 0; }
+.live-badge { text-align: center; font-size: 0.85rem; color: #ffb74d; margin-top: -10px; margin-bottom: 15px; font-weight: bold; background: #262626; padding: 6px; border-radius: 6px; }
+.form-group { margin-bottom: 15px; }
+label { display: block; margin-bottom: 5px; font-size: 0.95rem; color: #cccccc; }
+input[type="number"], input[type="text"], select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--brd); background: #2c2c2c; color: white; font-size: 1rem; box-sizing: border-box; }
+.player-input-row { display: flex; gap: 10px; margin-bottom: 8px; align-items: center; }
+button { padding: 10px 15px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+button:hover { opacity: 0.9; }
+.btn-primary { background: var(--acc); color: #000; width: 100%; margin-top: 10px; }
+.btn-secondary { background: #37474f; color: white; }
+.btn-danger { background: var(--dng); color: white; }
+.btn-warning { background: var(--wrn); color: #000; }
+.btn-info { background: var(--inf); color: #000; }
+.btn-small { padding: 6px 10px; font-size: 0.8rem; }
+.stats-bar { display: flex; justify-content: space-around; background: #262626; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; border: 1px solid var(--brd); }
+.stats-bar div span { display: block; font-size: 0.8rem; color: #bbb; }
+.stats-bar div strong { font-size: 1.15rem; color: var(--acc); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.85rem; }
+th, td { border: 1px solid var(--brd); padding: 8px 4px; text-align: center; }
+th { background: #2c2c2c; color: var(--acc); }
+.out-player { background-color: rgba(255, 82, 82, 0.25); color: #ff8a80; }
+.hidden { display: none; }
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; justify-content: center; }
+.history-card { background: #252525; padding: 10px; border-radius: 6px; margin-bottom: 8px; border-left: 4px solid var(--acc); font-size: 0.85rem; }
+.split-box { background: #1b2e25; border: 1px solid var(--acc); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+.summary-banner { background: #1a2a22; border: 1px dashed var(--acc); padding: 10px; border-radius: 6px; text-align: center; color: #a5d6a7; font-size: 0.9rem; margin-bottom: 15px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>🃏 Namma Rummy Scoreboard</h2>
+    <div id="syncStatus" class="live-badge">🟡 Live Database ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ...</div>
+
+    <div id="setupSection">
+        <div class="form-group">
+            <label>ಗರಿಷ್ಠ ಪಾಯಿಂಟ್ ಮಿತಿ (Max Points - ಉದಾ: 300 ಅಥವಾ 200):</label>
+            <input type="number" id="maxPointsInput" value="300" oninput="updateSetupSummary()">
+        </div>
+        <div class="form-group">
+            <label>ನಿಗದಿಪಡಿಸಿದ ಹಣ (Fixed Amount ₹ - ಉದಾ: 1000 ಅಥವಾ 2000):</label>
+            <input type="number" id="fixedAmountInput" value="1000" oninput="updateSetupSummary()">
+        </div>
+        <div class="form-group">
+            <label>ಮೊದಲ ಡ್ರಾಪ್ ಪಾಯಿಂಟ್ಸ್ (First Drop Points - ಚಾನ್ಸ್ ಲೆಕ್ಕಕ್ಕೆ, ಉದಾ: 25):</label>
+            <input type="number" id="dropPointsInput" value="25">
+        </div>
+        <div class="form-group">
+            <label>ಆಟಗಾರರ ಹೆಸರುಗಳು (Players):</label>
+            <div id="playerInputs">
+                <div class="player-input-row"><input type="text" placeholder="ಆಟಗಾರ 1" class="p-name" oninput="updateSetupSummary()"></div>
+                <div class="player-input-row"><input type="text" placeholder="ಆಟಗಾರ 2" class="p-name" oninput="updateSetupSummary()"></div>
+                <div class="player-input-row"><input type="text" placeholder="ಆಟಗಾರ 3" class="p-name" oninput="updateSetupSummary()"></div>
+                <div class="player-input-row"><input type="text" placeholder="ಆಟಗಾರ 4" class="p-name" oninput="updateSetupSummary()"></div>
+            </div>
+            <button type="button" class="btn-secondary btn-small" onclick="addPlayerInput()">+ ಇನ್ನೊಬ್ಬ ಆಟಗಾರನನ್ನು ಸೇರಿಸಿ</button>
+        </div>
+        <div id="setupSummary" class="summary-banner"></div>
+        <button type="button" class="btn-primary" onclick="startGame()">ಆಟ ಶುರು ಮಾಡಿ (Start Game)</button>
+        <button type="button" id="resumeBtn" class="btn-warning hidden" style="width:100%; margin-top:10px;" onclick="loadSavedGame()">ಹಿಂದಿನ ಆಟ ಮುಂದುವರಿಸಿ (Resume Last Game)</button>
+        <div style="margin-top: 25px;">
+            <h3>ಹಿಂದಿನ ಸೇವ್ ಮಾಡಿದ ಆಟಗಳು (Saved Games History)</h3>
+            <div id="savedGamesList">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+        </div>
+    </div>
+
+    <div id="gameSection" class="hidden">
+        <div class="stats-bar">
+            <div><span>ಗುರಿ (Max)</span><strong id="dispMax">300</strong></div>
+            <div><span>1 Pt ಬೆಲೆ</span><strong id="dispPtRate">₹3.33</strong></div>
+            <div><span>ಒಟ್ಟು ಪೂಲ್ (Pool)</span><strong id="dispPool">₹0</strong></div>
+        </div>
+        <div class="action-row">
+            <button type="button" class="btn-secondary btn-small" onclick="addMidGamePlayer()">+ ಆಟಗಾರ</button>
+            <button type="button" class="btn-warning btn-small" onclick="undoLastRound()">Clear Last</button>
+            <button type="button" class="btn-info btn-small" onclick="calculateSettlement()">💰 ಪಾಯಿಂಟ್ಸ್ & ಹಣ ಲೆಕ್ಕ (Calculate)</button>
+            <button type="button" class="btn-primary btn-small" style="width:auto; margin:0;" onclick="saveGameToHistory()">💾 Save</button>
+            <button type="button" class="btn-danger btn-small" onclick="resetToSetup()">Setup</button>
+        </div>
+        <div id="splitResultBox" class="split-box hidden">
+            <h3 style="margin-bottom:10px;">🏆 ಹಣದ ಲೆಕ್ಕಾಚಾರ (Settlement)</h3>
+            <div style="margin-bottom: 10px;">
+                <label>ಲೆಕ್ಕಾಚಾರದ ವಿಧಾನ (Calculation Type):</label>
+                <select id="calcMethod" onchange="calculateSettlement()">
+                    <option value="chance_settlement">1. ಚಾನ್ಸ್ ಆಧಾರದ ಲೆಕ್ಕ (ಯಾರಿಗೆ ಎಷ್ಟು ಬರಬೇಕು / ಕೊಡಬೇಕು ₹)</option>
+                    <option value="chance_split">2. ಉಳಿದ ಚಾನ್ಸ್ ಆಧಾರದ ಪೂಲ್ ಹಂಚಿಕೆ (Total Pool Share)</option>
+                    <option value="equal_split">3. ಉಳಿದವರಿಗೆ ಸಮನಾಗಿ ಹಂಚಿಕೆ (Equal Pool Split)</option>
+                </select>
+            </div>
+            <div id="splitDetails"></div>
+            <button type="button" class="btn-danger btn-small" style="margin-top:10px; width:100%;" onclick="document.getElementById('splitResultBox').classList.add('hidden')">ಮುಚ್ಚಿ (Close)</button>
+        </div>
+        <table>
+            <thead>
+                <tr><th>ಆಟಗಾರ</th><th>ಪಾಯಿಂಟ್ಸ್</th><th>ಪಾಯಿಂಟ್ ಮೌಲ್ಯ (₹)</th><th>ಚಾನ್ಸ್</th><th>Re-entry</th><th>ಸ್ಥಿತಿ</th></tr>
+            </thead>
+            <tbody id="scoreboardBody"></tbody>
+        </table>
+        <div style="background: #262626; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            <h3 style="margin-bottom: 10px;">ಸುತ್ತು <span id="inputRoundNum">1</span> ರ ಪಾಯಿಂಟ್ಸ್ ಹಾಕಿ:</h3>
+            <div id="roundInputs"></div>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button type="button" class="btn-secondary" style="flex:1;" onclick="clearRoundInputs()">Clear Inputs</button>
+                <button type="button" class="btn-primary" style="flex:2; margin:0;" onclick="submitRound()">ಪಾಯಿಂಟ್ಸ್ ಸೇರಿಸಿ (Add Score)</button>
+            </div>
+        </div>
+        <h3>ಸುತ್ತಿನ ವಿವರಗಳು (Round History)</h3>
+        <div id="roundHistory"></div>
+    </div>
+</div>
+
+<script>
+(function() {
+  var base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+  var s1 = document.createElement("script");
+  s1.src = base + "firebase-app-compat.js";
+  s1.onload = function() {
+    var s2 = document.createElement("script");
+    s2.src = base + "firebase-database-compat.js";
+    s2.onload = function() {
+      var firebaseConfig = {
+        apiKey: "AIzaSyB6JREbyInSkz3VhXbsnrcUIxPc9GcLuLg",
+        authDomain: "namma-rummy-83c43." + "firebaseapp.com",
+        databaseURL: "https://namma-rummy-83c43-default-rtdb." + "asia-southeast1.firebasedatabase.app",
+        projectId: "namma-rummy-83c43",
+        storageBucket: "namma-rummy-83c43." + "firebasestorage.app",
+        messagingSenderId: "965507707092",
+        appId: "1:965507707092:web:4da0203b7f1df40c038b41"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      var db = firebase.database();
+      var currentGameRef = db.ref('nammaRummy/currentGame');
+      var savedGamesRef = db.ref('nammaRummy/savedGamesHistory');
+
+      window.cloudGameState = null;
+      window.cloudHistoryList = [];
+      window.manualSetupMode = false;
+
+      window.saveGameToCloud = function(state) {
+        currentGameRef.set(state).catch(function(err) { console.error("Firebase Save Error:", err); });
+      };
+
+      window.saveHistoryToCloud = function(historyArr) {
+        savedGamesRef.set(historyArr).catch(function(err) { console.error("Firebase History Save Error:", err); });
+      };
+
+      currentGameRef.on('value', function(snapshot) {
+        var statusEl = document.getElementById('syncStatus');
+        if (statusEl) {
+          statusEl.textContent = '🟢 Live Shared Scoreboard ಸಕ್ರಿಯವಾಗಿದೆ (ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತಿದೆ)';
+          statusEl.style.color = '#00e676';
+        }
+        var data = snapshot.val();
+        if (data) {
+          data.players = data.players ? Object.values(data.players) : [];
+          data.rounds = data.rounds ? Object.values(data.rounds).map(function(r) { return Array.isArray(r) ? r : Object.values(r); }) : [];
+          window.cloudGameState = data;
+          window.gameState = data;
+          if (data.active && !window.manualSetupMode) {
+            window.showGameScreen();
+          } else {
+            window.checkActiveGame();
+          }
+        }
+      }, function(error) {
+        var statusEl = document.getElementById('syncStatus');
+        if (statusEl) {
+          statusEl.textContent = '🔴 Database ಸಂಪರ್ಕ ದೋಷ: ' + error.message;
+          statusEl.style.color = '#ff5252';
+        }
+      });
+
+      savedGamesRef.on('value', function(snapshot) {
+        var histData = snapshot.val();
+        window.cloudHistoryList = histData ? (Array.isArray(histData) ? histData : Object.values(histData)) : [];
+        window.renderSavedHistory();
+      });
+    };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+})();
+window.gameState = { maxPoints: 300, fixedAmount: 1000, dropPoints: 25, players: new Array(), rounds: new Array(), active: false };
+window.onload = function() {
+updateSetupSummary();
+checkActiveGame();
+renderSavedHistory();
+};
+function updateSetupSummary() {
+const maxPts = parseInt(document.getElementById('maxPointsInput').value) || 300;
+const fixedAmt = parseFloat(document.getElementById('fixedAmountInput').value) || 1000;
+const perPt = maxPts > 0 ? (fixedAmt / maxPts) : 0;
+let filled = 0;
+document.querySelectorAll('.p-name').forEach(function(inp) { if (inp.value.trim() !== '') filled++; });
+const box = document.getElementById('setupSummary');
+box.textContent = '';
+const d1 = document.createElement('div');
+d1.textContent = 'ಗುರಿ: ' + maxPts + ' Points | ನಿಗದಿತ ಮೊತ್ತ: ₹' + fixedAmt;
+const d2 = document.createElement('div');
+d2.style.color = '#00e676'; d2.style.fontWeight = 'bold';
+d2.textContent = '1 ಪಾಯಿಂಟ್ ಬೆಲೆ = ₹' + perPt.toFixed(2) + (filled >= 2 ? ' | ' + filled + ' ಆಟಗಾರರ ಒಟ್ಟು ಪೂಲ್: ₹' + (filled * fixedAmt) : '');
+box.appendChild(d1); box.appendChild(d2);
+}
+function addPlayerInput() {
+const div = document.createElement('div');
+div.className = 'player-input-row';
+const count = document.querySelectorAll('.p-name').length + 1;
+const inp = document.createElement('input');
+inp.type = 'text'; inp.placeholder = 'ಆಟಗಾರ ' + count; inp.className = 'p-name'; inp.oninput = updateSetupSummary;
+const btn = document.createElement('button');
+btn.type = 'button'; btn.className = 'btn-danger btn-small'; btn.textContent = 'X';
+btn.onclick = function() { div.remove(); updateSetupSummary(); };
+div.appendChild(inp); div.appendChild(btn);
+document.getElementById('playerInputs').appendChild(div);
+}
+function startGame() {
+const maxPts = parseInt(document.getElementById('maxPointsInput').value) || 300;
+const fixedAmt = parseFloat(document.getElementById('fixedAmountInput').value) || 1000;
+const dropPts = parseInt(document.getElementById('dropPointsInput').value) || 25;
+let players = new Array();
+document.querySelectorAll('.p-name').forEach(function(input) {
+if (input.value.trim() !== '') players.push({ name: input.value.trim(), score: 0, reentries: 0, paid: fixedAmt, isOut: false });
+});
+if (players.length < 2) { alert('ಕನಿಷ್ಠ 2 ಆಟಗಾರರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ!'); return; }
+window.manualSetupMode = false;
+window.gameState = { maxPoints: maxPts, fixedAmount: fixedAmt, dropPoints: dropPts, players: players, rounds: new Array(), active: true };
+autoSaveCurrent();
+showGameScreen();
+}
+window.showGameScreen = function() {
+document.getElementById('setupSection').classList.add('hidden');
+document.getElementById('gameSection').classList.remove('hidden');
+updateUI();
+};
+function getChances(score, isOut) {
+if (isOut) return 0;
+let rem = (window.gameState.maxPoints - 1) - score;
+return rem < 0 ? 0 : Math.floor(rem / window.gameState.dropPoints) + 1;
+}
+function updateUI() {
+const perPt = window.gameState.fixedAmount / window.gameState.maxPoints;
+document.getElementById('dispMax').textContent = window.gameState.maxPoints;
+document.getElementById('dispPtRate').textContent = '₹' + perPt.toFixed(2);
+document.getElementById('inputRoundNum').textContent = window.gameState.rounds.length + 1;
+let totalPool = 0;
+const tbody = document.getElementById('scoreboardBody');
+const roundInputs = document.getElementById('roundInputs');
+tbody.textContent = ''; roundInputs.textContent = '';
+window.gameState.players.forEach(function(p, index) {
+totalPool += p.paid;
+let chances = getChances(p.score, p.isOut);
+let usedValue = p.isOut ? window.gameState.fixedAmount : (p.score * perPt);
+const tr = document.createElement('tr');
+if (p.isOut) tr.className = 'out-player';
+const td1 = document.createElement('td'); td1.textContent = p.name; td1.style.fontWeight = 'bold';
+const td2 = document.createElement('td'); td2.textContent = p.score + ' / ' + window.gameState.maxPoints;
+const td3 = document.createElement('td'); td3.textContent = '₹' + Math.round(usedValue); td3.style.color = '#ffb74d';
+const td4 = document.createElement('td'); td4.textContent = chances;
+const td5 = document.createElement('td'); td5.textContent = p.reentries;
+const td6 = document.createElement('td');
+if (p.isOut) {
+const sp = document.createElement('span'); sp.textContent = 'OUT '; sp.style.color = '#ff5252'; sp.style.fontWeight = 'bold';
+const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-warning btn-small'; b.textContent = '↻ Re-entry';
+b.onclick = function() { reenterPlayer(index); };
+td6.appendChild(sp); td6.appendChild(b);
+} else {
+const sp = document.createElement('span'); sp.textContent = 'Playing '; sp.style.color = '#00e676';
+td6.appendChild(sp);
+if (p.score > 0) {
+const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-secondary btn-small'; b.textContent = '↻ Re-entry';
+b.onclick = function() { reenterPlayer(index); };
+td6.appendChild(b);
+}
+}
+tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
+tbody.appendChild(tr);
+if (!p.isOut) {
+const row = document.createElement('div'); row.className = 'player-input-row';
+const lbl = document.createElement('span'); lbl.style.flex = '1.2'; lbl.textContent = p.name + ' (' + p.score + '):';
+const inp = document.createElement('input'); inp.type = 'number'; inp.id = 'score_inp_' + index; inp.placeholder = '0'; inp.style.flex = '1';
+const db = document.createElement('button'); db.type = 'button'; db.className = 'btn-warning btn-small'; db.textContent = 'Drop (+' + window.gameState.dropPoints + ')';
+db.onclick = function() { inp.value = window.gameState.dropPoints; };
+row.appendChild(lbl); row.appendChild(inp); row.appendChild(db);
+roundInputs.appendChild(row);
+}
+});
+document.getElementById('dispPool').textContent = '₹' + totalPool;
+renderRoundHistory();
+}
+function submitRound() {
+let roundData = new Array(), newlyOut = new Array();
+window.gameState.players.forEach(function(p, index) {
+if (!p.isOut) {
+const pts = parseInt(document.getElementById('score_inp_' + index).value) || 0;
+p.score += pts;
+if (p.score >= window.gameState.maxPoints) { p.isOut = true; newlyOut.push(p.name); }
+roundData.push({ name: p.name, pts: pts });
+}
+});
+window.gameState.rounds.push(roundData);
+autoSaveCurrent();
+updateUI();
+if (newlyOut.length > 0) alert(newlyOut.join(', ') + ' ಅವರು ' + window.gameState.maxPoints + ' ಪಾಯಿಂಟ್ ತಲುಪಿ OUT ಆಗಿದ್ದಾರೆ!');
+if (window.gameState.players.filter(function(p) { return !p.isOut; }).length === 1) calculateSettlement();
+}
+function reenterPlayer(index) {
+let limit = window.gameState.maxPoints - 50;
+let aboveLimit = window.gameState.players.filter(function(p, idx) { return !p.isOut && idx !== index && p.score >= limit; });
+if (aboveLimit.length > 0) {
+let names = aboveLimit.map(function(p) { return p.name + ' (' + p.score + ' pts)'; }).join(', ');
+alert('⚠️ ' + names + ' ಅವರು ' + limit + '+ ಪಾಯಿಂಟ್ಸ್ ಹೊಂದಿದ್ದಾರೆ!\n\nಮೊದಲು ಅವರನ್ನು ಆಟದಿಂದ ಹೊರಹಾಕಿ (OUT / Dropout ಮಾಡಿ) ಅಥವಾ ಅವರಿಗೂ Re-entry ನೀಡಿ, ನಂತರವೇ Re-entry ಸಾಧ್ಯ!');
+return;
+}
+let otherScores = window.gameState.players.filter(function(p, idx) { return !p.isOut && idx !== index; }).map(function(p) { return p.score; });
+let highScore = otherScores.length > 0 ? Math.max.apply(null, otherScores) : 0;
+if (confirm(window.gameState.players.at(index).name + ' ಅವರಿಗೆ Re-entry ನೀಡಬೇಕೇ?\n• ಪ್ರಸ್ತುತ: ' + window.gameState.players.at(index).score + '\n• ಹೊಸ ಪಾಯಿಂಟ್ಸ್: ' + highScore + '\n• ಮೊತ್ತ: ₹' + window.gameState.fixedAmount)) {
+window.gameState.players.at(index).score = highScore;
+window.gameState.players.at(index).reentries += 1;
+window.gameState.players.at(index).paid += window.gameState.fixedAmount;
+window.gameState.players.at(index).isOut = false;
+autoSaveCurrent();
+updateUI();
+}
+}
+function calculateSettlement() {
+const method = document.getElementById('calcMethod').value;
+const splitBox = document.getElementById('splitResultBox');
+const splitDetails = document.getElementById('splitDetails');
+const totalPool = window.gameState.players.reduce(function(sum, p) { return sum + p.paid; }, 0);
+const perPt = window.gameState.fixedAmount / window.gameState.maxPoints;
+const activePlayers = window.gameState.players.filter(function(p) { return !p.isOut; });
+splitDetails.textContent = '';
+const hd = document.createElement('div'); hd.style.marginBottom = '8px'; hd.style.fontWeight = 'bold'; hd.style.color = '#00e676';
+hd.textContent = 'ಒಟ್ಟು ಪೂಲ್: ₹' + totalPool + ' (1 Pt = ₹' + perPt.toFixed(2) + ')';
+splitDetails.appendChild(hd);
+const tbl = document.createElement('table'); const thead = document.createElement('thead'); const tbody = document.createElement('tbody');
+if (method === 'chance_settlement') {
+const trh = document.createElement('tr');
+new Array('ಆಟಗಾರ', 'ಪಾಯಿಂಟ್ಸ್', 'ಚಾನ್ಸ್', 'ಬರಬೇಕು / ಕೊಡಬೇಕು').forEach(function(t) {
+const th = document.createElement('th'); th.textContent = t; trh.appendChild(th);
+});
+thead.appendChild(trh);
+let totalChances = 0;
+window.gameState.players.forEach(function(p) {
+if (!p.isOut) {
+totalChances += getChances(p.score, false);
+}
+});
+window.gameState.players.forEach(function(p) {
+let ch = getChances(p.score, p.isOut);
+let shareFromPool = 0;
+if (!p.isOut) {
+shareFromPool = totalChances > 0
+? (ch / totalChances) * totalPool
+: (activePlayers.length > 0 ? totalPool / activePlayers.length : 0);
+}
+let net = shareFromPool - p.paid;
+let color = net > 0.5 ? '#00e676' : (net < -0.5 ? '#ff5252' : '#fff');
+let lbl = net > 0.5
+? ('+₹' + Math.round(net) + ' (ಬರಬೇಕು)')
+: (net < -0.5 ? ('-₹' + Math.abs(Math.round(net)) + ' (ಕೊಡಬೇಕು)') : '₹0');
+const tr = document.createElement('tr');
+if (p.isOut) tr.className = 'out-player';
+const c1 = document.createElement('td'); c1.textContent = p.name; c1.style.fontWeight = 'bold';
+const c2 = document.createElement('td'); c2.textContent = p.score;
+const c3 = document.createElement('td'); c3.textContent = ch;
+const c4 = document.createElement('td'); c4.textContent = lbl; c4.style.color = color; c4.style.fontWeight = 'bold';
+tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+tbody.appendChild(tr);
+});
+} else {
+if (activePlayers.length === 0) { alert('ಯಾರೂ ಉಳಿದಿಲ್ಲ!'); return; }
+const trh = document.createElement('tr');
+new Array('ಆಟಗಾರ', 'ಪಾಯಿಂಟ್ಸ್', 'ಚಾನ್ಸ್', 'ಸಿಗುವ ಒಟ್ಟು ಹಣ (₹)').forEach(function(t) { const th = document.createElement('th'); th.textContent = t; trh.appendChild(th); });
+thead.appendChild(trh);
+if (activePlayers.length === 1) {
+let p = activePlayers.at(0);
+const tr = document.createElement('tr');
+const c1 = document.createElement('td'); c1.textContent = p.name + ' 🏆'; c1.style.fontWeight = 'bold';
+const c2 = document.createElement('td'); c2.textContent = p.score;
+const c3 = document.createElement('td'); c3.textContent = getChances(p.score, false);
+const c4 = document.createElement('td'); c4.textContent = '₹' + totalPool; c4.style.color = '#00e676'; c4.style.fontWeight = 'bold';
+tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4); tbody.appendChild(tr);
+} else {
+let weights = activePlayers.map(function(p) { return method === 'chance_split' ? getChances(p.score, false) : 1; });
+let totalW = weights.reduce(function(a, b) { return a + b; }, 0);
+activePlayers.forEach(function(p, idx) {
+let share = totalW > 0 ? (weights.at(idx) / totalW) * totalPool : (totalPool / activePlayers.length);
+const tr = document.createElement('tr');
+const c1 = document.createElement('td'); c1.textContent = p.name; c1.style.fontWeight = 'bold';
+const c2 = document.createElement('td'); c2.textContent = p.score;
+const c3 = document.createElement('td'); c3.textContent = getChances(p.score, false);
+const c4 = document.createElement('td'); c4.textContent = '₹' + Math.round(share); c4.style.color = '#00e676'; c4.style.fontWeight = 'bold';
+tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4); tbody.appendChild(tr);
+});
+}
+}
+tbl.appendChild(thead); tbl.appendChild(tbody); splitDetails.appendChild(tbl); splitBox.classList.remove('hidden');
+}
+function addMidGamePlayer() {
+const name = prompt('ಹೊಸ ಆಟಗಾರನ ಹೆಸರು:');
+if (name && name.trim() !== '') {
+let activeScores = window.gameState.players.filter(function(p) { return !p.isOut; }).map(function(p) { return p.score; });
+let startScore = activeScores.length > 0 ? Math.max.apply(null, activeScores) : 0;
+window.gameState.players.push({ name: name.trim(), score: startScore, reentries: 0, paid: window.gameState.fixedAmount, isOut: false });
+autoSaveCurrent();
+updateUI();
+}
+}
+function undoLastRound() {
+if (window.gameState.rounds.length === 0 || !confirm('ಕೊನೆಯ ಸುತ್ತಿನ ಪಾಯಿಂಟ್ಸ್ ಅಳಿಸಬೇಕೇ?')) return;
+const lastRound = window.gameState.rounds.pop();
+lastRound.forEach(function(r) {
+const p = window.gameState.players.find(function(pl) { return pl.name === r.name; });
+if (p) { p.score -= r.pts; if (p.score < window.gameState.maxPoints) p.isOut = false; }
+});
+autoSaveCurrent();
+updateUI();
+}
+function clearRoundInputs() {
+window.gameState.players.forEach(function(p, i) {
+const inp = document.getElementById('score_inp_' + i);
+if (inp) inp.value = '';
+});
+}
+function renderRoundHistory() {
+const histDiv = document.getElementById('roundHistory'); histDiv.textContent = '';
+window.gameState.rounds.slice().reverse().forEach(function(r, idx) {
+const card = document.createElement('div'); card.className = 'history-card';
+card.textContent = 'ಸುತ್ತು ' + (window.gameState.rounds.length - idx) + ': ' + r.map(function(i) { return i.name + ': ' + i.pts; }).join(' | ');
+histDiv.appendChild(card);
+});
+}
+function autoSaveCurrent() {
+localStorage.setItem('rummy_300_point_calc_v2', JSON.stringify(window.gameState));
+if (typeof window.saveGameToCloud === 'function') {
+window.saveGameToCloud(window.gameState);
+}
+}
+window.checkActiveGame = function() {
+const saved = window.cloudGameState || JSON.parse(localStorage.getItem('rummy_300_point_calc_v2'));
+if (saved && saved.active) {
+document.getElementById('resumeBtn').classList.remove('hidden');
+} else {
+document.getElementById('resumeBtn').classList.add('hidden');
+}
+};
+function loadSavedGame() {
+const saved = window.cloudGameState || JSON.parse(localStorage.getItem('rummy_300_point_calc_v2'));
+if (saved) {
+window.manualSetupMode = false;
+window.gameState = saved;
+showGameScreen();
+}
+}
+function saveGameToHistory() {
+let history = window.cloudHistoryList ? window.cloudHistoryList.slice() : (JSON.parse(localStorage.getItem('rummy_saved_history_v2')) || new Array());
+let totalPool = window.gameState.players.reduce(function(sum, p) { return sum + p.paid; }, 0);
+let active = window.gameState.players.filter(function(p) { return !p.isOut; });
+let winner = active.length === 1 ? active.at(0).name + ' (₹' + totalPool + ')' : active.map(function(p) { return p.name; }).join(' & ') + ' (Split)';
+history.unshift({
+date: new Date().toLocaleString('kn-IN'),
+modeLabel: window.gameState.maxPoints + ' Pts = ₹' + window.gameState.fixedAmount,
+totalPool: totalPool,
+winner: winner,
+players: window.gameState.players.map(function(p) { return p.name + ' (' + p.score + ' pts, Re-entry: ' + p.reentries + ', Paid: ₹' + p.paid + ')'; })
+});
+localStorage.setItem('rummy_saved_history_v2', JSON.stringify(history));
+if (typeof window.saveHistoryToCloud === 'function') {
+window.saveHistoryToCloud(history);
+}
+alert('ಆಟವನ್ನು ಎಲ್ಲರಿಗೂ ಕಾಣುವಂತೆ Cloud ನಲ್ಲಿ ಸೇವ್ ಮಾಡಲಾಗಿದೆ!');
+}
+window.renderSavedHistory = function() {
+const listDiv = document.getElementById('savedGamesList');
+let history = window.cloudHistoryList && window.cloudHistoryList.length > 0
+? window.cloudHistoryList
+: (JSON.parse(localStorage.getItem('rummy_saved_history_v2')) || new Array());
+listDiv.textContent = '';
+if (history.length === 0) { listDiv.textContent = 'ಯಾವುದೇ ಸೇವ್ ಮಾಡಿದ ಆಟಗಳಿಲ್ಲ.'; return; }
+history.forEach(function(item) {
+const card = document.createElement('div'); card.className = 'history-card';
+const d1 = document.createElement('div'); d1.textContent = '📅 ' + item.date + ' | 🏆 ' + item.winner;
+const d2 = document.createElement('div'); d2.style.color = '#ffb74d'; d2.textContent = 'ಒಟ್ಟು ಪೂಲ್: ₹' + item.totalPool;
+const d3 = document.createElement('div'); d3.style.fontSize = '0.8rem'; d3.style.color = '#ccc'; d3.textContent = Array.isArray(item.players) ? item.players.join(' | ') : '';
+card.appendChild(d1); card.appendChild(d2); card.appendChild(d3); listDiv.appendChild(card);
+});
+};
+function resetToSetup() {
+if (confirm('ಮುಖ್ಯ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಬೇಕೇ?')) {
+window.manualSetupMode = true;
+document.getElementById('gameSection').classList.add('hidden');
+document.getElementById('setupSection').classList.remove('hidden');
+checkActiveGame();
+renderSavedHistory();
+}
+}
+</script>
+</body>
+</html>
