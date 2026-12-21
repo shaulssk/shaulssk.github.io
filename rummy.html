@@ -482,20 +482,75 @@ window.saveHistoryToCloud(history);
 alert('ಆಟವನ್ನು ಎಲ್ಲರಿಗೂ ಕಾಣುವಂತೆ Cloud ನಲ್ಲಿ ಸೇವ್ ಮಾಡಲಾಗಿದೆ!');
 }
 window.renderSavedHistory = function() {
-const listDiv = document.getElementById('savedGamesList');
-let history = window.cloudHistoryList && window.cloudHistoryList.length > 0
-? window.cloudHistoryList
-: (JSON.parse(localStorage.getItem('rummy_saved_history_v2')) || new Array());
-listDiv.textContent = '';
-if (history.length === 0) { listDiv.textContent = 'ಯಾವುದೇ ಸೇವ್ ಮಾಡಿದ ಆಟಗಳಿಲ್ಲ.'; return; }
-history.forEach(function(item) {
-const card = document.createElement('div'); card.className = 'history-card';
-const d1 = document.createElement('div'); d1.textContent = '📅 ' + item.date + ' | 🏆 ' + item.winner;
-const d2 = document.createElement('div'); d2.style.color = '#ffb74d'; d2.textContent = 'ಒಟ್ಟು ಪೂಲ್: ₹' + item.totalPool;
-const d3 = document.createElement('div'); d3.style.fontSize = '0.8rem'; d3.style.color = '#ccc'; d3.textContent = Array.isArray(item.players) ? item.players.join(' | ') : '';
-card.appendChild(d1); card.appendChild(d2); card.appendChild(d3); listDiv.appendChild(card);
-});
+  const listDiv = document.getElementById('savedGamesList');
+  let history = window.cloudHistoryList && window.cloudHistoryList.length > 0
+    ? window.cloudHistoryList
+    : (JSON.parse(localStorage.getItem('rummy_saved_history_v2')) || new Array());
+
+  listDiv.textContent = '';
+  if (history.length === 0) {
+    listDiv.textContent = 'ಯಾವುದೇ ಸೇವ್ ಮಾಡಿದ ಆಟಗಳಿಲ್ಲ.';
+    return;
+  }
+
+  history.forEach(function(item, idx) {
+    const card = document.createElement('div');
+    card.className = 'history-card';
+
+    const topRow = document.createElement('div');
+    topRow.style.display = 'flex';
+    topRow.style.justifyContent = 'space-between';
+    topRow.style.alignItems = 'center';
+    topRow.style.marginBottom = '4px';
+
+    const d1 = document.createElement('div');
+    d1.textContent = '📅 ' + item.date + ' | 🏆 ' + item.winner;
+    d1.style.fontWeight = 'bold';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-danger btn-small';
+    delBtn.textContent = '🗑️ Delete';
+    delBtn.style.padding = '4px 8px';
+    delBtn.style.fontSize = '0.75rem';
+    delBtn.onclick = function() { deleteSavedGame(idx); };
+
+    topRow.appendChild(d1);
+    topRow.appendChild(delBtn);
+
+    const d2 = document.createElement('div');
+    d2.style.color = '#ffb74d';
+    d2.textContent = 'ಒಟ್ಟು ಪೂಲ್: ₹' + item.totalPool;
+
+    const d3 = document.createElement('div');
+    d3.style.fontSize = '0.8rem';
+    d3.style.color = '#ccc';
+    d3.textContent = Array.isArray(item.players) ? item.players.join(' | ') : '';
+
+    card.appendChild(topRow);
+    card.appendChild(d2);
+    card.appendChild(d3);
+    listDiv.appendChild(card);
+  });
 };
+
+function deleteSavedGame(index) {
+  if (!confirm('ಈ ಹಳೆಯ ಆಟದ ವಿವರವನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೇ?')) return;
+
+  let history = window.cloudHistoryList && window.cloudHistoryList.length > 0
+    ? window.cloudHistoryList.slice()
+    : (JSON.parse(localStorage.getItem('rummy_saved_history_v2')) || new Array());
+
+  history.splice(index, 1);
+
+  localStorage.setItem('rummy_saved_history_v2', JSON.stringify(history));
+  if (typeof window.saveHistoryToCloud === 'function') {
+    window.saveHistoryToCloud(history);
+  }
+  window.cloudHistoryList = history;
+  window.renderSavedHistory();
+}
+
 function resetToSetup() {
 if (confirm('ಮುಖ್ಯ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಬೇಕೇ?')) {
 window.manualSetupMode = true;
