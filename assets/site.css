@@ -1,0 +1,9 @@
+/* Shared baseline styles for Shaul SSK. Page-specific styles remain in each HTML file. */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;max-width:100%;overflow-wrap:anywhere}
+img,svg,video,canvas{max-width:100%;height:auto}
+input,select,textarea,button{font:inherit}
+:focus-visible{outline:3px solid #e8b84d;outline-offset:2px}
+table{max-width:100%}
+@media(max-width:600px){body{overflow-x:hidden}table{max-width:100%}}
